@@ -32,6 +32,9 @@ class Audio:
                 "bossfire": (.29, 76, .53, .46), "charge": (.22, 456, .15, .27),
                 "clear": (.47, 520, .02, .37), "victory": (.68, 555, .02, .52),
                 "pickup": (.32, 660, .04, .44),
+                "train": (.72, 173, .13, .37), "shield": (.10, 420, .26, .24),
+                "shatter": (.36, 840, .36, .48),
+                "supply": (.27, 245, .28, .30),
             }
             for name, (duration, pitch, noise, volume) in clips.items():
                 samples = array("h")
@@ -239,6 +242,8 @@ def on_key_down(key):
         app.dispatch("quit")
     elif key == keys.R and app.mode in {"pause", "defeat"}:
         app.retry()
+    elif key == keys.E and app.mode == "clear":
+        app.battle.collect_pickups(salvage=True)
     elif key == keys.M:
         app.audio.toggle()
 
