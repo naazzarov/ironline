@@ -35,7 +35,7 @@ Choose **Start campaign**, read the Freight Yard briefing, then select **Deploy*
 | Enter | Start the campaign, deploy, continue, or retry |
 | E | Install nearby salvage after clearing Relay Station |
 | R | Retry the current arena from pause or defeat |
-| M | Toggle sounds |
+| M | Mute or restore the game audio |
 | F or F11 | Switch between fullscreen and windowed |
 
 ## Campaign
@@ -62,3 +62,4 @@ Installed modules carry into later levels. Your shells bounce off solid cover or
 - `visuals.py` renders the arenas and composes each tank from a rotating hull and independent turret.
 - `game.py` wires Pygame Zero's input, update, and draw hooks to the campaign and synthesized sound effects.
 - The fictional tanks, title illustration, and terrain textures were created for Ironline with the built-in ImageGen tool. The Freight Yard artwork depicts warm concrete, rust, and dusty aggregate from directly overhead. The Relay Station artwork depicts indigo steel panels with recessed blue lighting in the same overhead view.
+- The audio uses original synthesized sound effects and title ambience. The welcome line was rendered with the macOS Daniel speech voice and is packaged as an audio file.

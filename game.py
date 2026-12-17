@@ -16,11 +16,15 @@ from visuals import Artwork
 
 TITLE = "Ironline"
 ASSETS = Path(__file__).resolve().parent / "assets"
+MENU_MODES = {"menu", "brief"}
 
 
 class Audio:
     def __init__(self):
         self.library = {}
+        self.menu_active = False
+        self.ambience = None
+        self.voice = None
         try:
             if not pygame.mixer.get_init():
                 pygame.mixer.init()
@@ -55,16 +59,58 @@ class Audio:
         except pygame.error:
             self.library.clear()
         self.enabled = bool(self.library)
+        if not self.enabled:
+            return
+
+        pygame.mixer.set_num_channels(max(16, pygame.mixer.get_num_channels()))
+        pygame.mixer.set_reserved(2)
+        self.ambience = pygame.mixer.Channel(0)
+        self.voice = pygame.mixer.Channel(1)
+        for name, volume in (
+            ("fire", .77), ("pickup", .78), ("overcharge_pickup", .80),
+            ("menu_ambience", .24), ("intro", .84),
+        ):
+            try:
+                sound = pygame.mixer.Sound(str(ASSETS / "audio" / f"{name}.wav"))
+            except (pygame.error, OSError):
+                continue
+            sound.set_volume(volume)
+            self.library[name] = sound
+
+    def set_menu(self, active):
+        if self.menu_active != active:
+            self.menu_active = active
+            self.sync_ambience()
+
+    def sync_ambience(self):
+        if not self.enabled:
+            return
+        if not self.menu_active:
+            self.ambience.stop()
+            self.voice.stop()
+        elif loop := self.library.get("menu_ambience"):
+            self.ambience.play(loop, loops=-1, fade_ms=400)
+
+    def welcome(self):
+        if self.enabled and (intro := self.library.get("intro")):
+            self.voice.play(intro)
 
     def toggle(self):
         if self.library:
             self.enabled = not self.enabled
-            if not self.enabled:
+            if self.enabled:
+                self.sync_ambience()
+            else:
                 pygame.mixer.stop()
 
     def play(self, name):
-        if self.enabled:
-            self.library[name].play()
+        if not self.enabled:
+            return
+        sound = self.library.get(name)
+        if sound is None and name == "overcharge_pickup":
+            sound = self.library.get("pickup")
+        if sound is not None:
+            sound.play()
 
 
 class Ironline:
@@ -84,6 +130,8 @@ class Ironline:
         self.viewport = pygame.Rect(0, 0, WIDTH, HEIGHT)
         if pygame.display.get_driver() != "dummy" and os.environ.get("IRONLINE_WINDOWED") != "1":
             self.toggle_display()
+        self.audio.set_menu(True)
+        self.audio.welcome()
 
     def toggle_display(self):
         use_fullscreen = not self.fullscreen
@@ -109,6 +157,7 @@ class Ironline:
         self.mode = mode
         self.buttons.clear()
         self.shooting = False
+        self.audio.set_menu(mode in MENU_MODES)
         pygame.mouse.set_visible(mode != "play" or not ARENA.collidepoint(self.cursor))
 
     def start(self):

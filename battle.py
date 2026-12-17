@@ -470,7 +470,7 @@ class Battle:
             self.last_pickup = pickup.kind
             self.pickup_time = 3.2
             self.flare(pickup.pos, (177, 237, 208), 21, 125, 3)
-            self.sounds.append("pickup")
+            self.sounds.append("overcharge_pickup" if pickup.kind == "overcharge" else "pickup")
             if salvage:
                 return
 
