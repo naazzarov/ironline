@@ -337,11 +337,9 @@ class Artwork:
             self.menu(surface, app)
             return
         battle = app.battle
-        dx = round(sin(battle.elapsed * 78) * battle.shake * .64)
-        dy = round(sin(battle.elapsed * 101) * battle.shake * .49)
         layer = self.arena(battle)
         surface.fill(BG)
-        surface.blit(layer, (ARENA.x + dx, ARENA.y + dy), ARENA)
+        surface.blit(layer, ARENA.topleft, ARENA)
         self.hud(surface, app, battle)
         if app.mode == "clear":
             self.secured(surface, app, battle)

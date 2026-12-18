@@ -178,7 +178,6 @@ class Battle:
         self.reload = 0.0
         self.has_fired = False
         self.recoil = 0.0
-        self.shake = 0.0
         self.elapsed = 0.0
         self.outcome = None
         self.barriers = [Barrier(pg.Rect(x, y, w, h), hp, hp > 0) for x, y, w, h, hp in obstacles]
@@ -256,9 +255,6 @@ class Battle:
                     and self.visible(point + outgoing.normalize() * 6, target, 4)):
                 choices.append((incoming.length() + outgoing.length(), point))
         return min(choices, key=lambda choice: choice[0])[1] if choices else None
-
-    def set_shake(self, intensity):
-        self.shake = max(self.shake, intensity)
 
     def flare(self, point, color, count=12, speed=115, size=3):
         for _ in range(count):
@@ -359,7 +355,6 @@ class Battle:
         train = self.train
         self.reload -= dt
         self.recoil = max(0, self.recoil - dt * 7)
-        self.shake = max(0, self.shake - dt * 30)
         self.boost = max(0, self.boost - dt)
         self.boost_cooldown = max(0, self.boost_cooldown - dt)
         self.invulnerable = max(0, self.invulnerable - dt)
@@ -627,7 +622,6 @@ class Battle:
             enemy.cooldown = .65
             self.flare(enemy.pos, (154, 226, 255), 28, 145, 3)
             self.sounds.append("shatter")
-            self.set_shake(5)
         old_phase = enemy.phase
         enemy.hp -= pulse.damage + int(pulse.bounced)
         enemy.flash = .13
@@ -646,7 +640,6 @@ class Battle:
             self.flare(enemy.pos, (255, 152, 84), 55 if enemy.kind == "boss" else 24, 193, 4)
             self.flare(enemy.pos, (248, 225, 168), 11, 132, 3)
             self.sounds.append("break")
-            self.set_shake(12 if enemy.kind == "boss" else 5)
 
     def ricochet(self, pulse, origin, incoming):
         pulse.pos = origin
@@ -661,6 +654,5 @@ class Battle:
             return
         self.health = max(0, self.health - damage)
         self.invulnerable = .57
-        self.set_shake(8)
         self.flare(self.pos, (255, 127, 104), 16, 152, 3)
         self.sounds.append("hurt")
